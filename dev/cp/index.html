@@ -26,18 +26,19 @@
   <body>
     <!-- NAVIGATION -->
     <header>
-      <nav class="container nav">
+      <nav class="container nav" role="tablist" aria-label="Project sections">
         <a href="/dev/" class="back-link"> ← AMIRHOSSEIN MASOUDNEZHAD </a>
 
         <div class="nav-links">
-          <a href="#overview">Overview</a>
-          <a href="#features">Features</a>
-          <a href="#architecture">Architecture</a>
+          <a href="#overview" role="tab" id="tab-overview" aria-controls="panel-overview" aria-selected="true" data-tab="overview">Overview</a>
+          <a href="#features" role="tab" id="tab-features" aria-controls="panel-features" aria-selected="false" data-tab="features" tabindex="-1">Features</a>
+          <a href="#architecture" role="tab" id="tab-architecture" aria-controls="panel-architecture" aria-selected="false" data-tab="architecture" tabindex="-1">Architecture</a>
         </div>
       </nav>
     </header>
 
     <main>
+      <div class="tab-panel" id="panel-overview" role="tabpanel" aria-labelledby="tab-overview" data-panel="overview">
       <!-- HERO -->
       <section class="hero container">
         <div class="hero-grid">
@@ -157,6 +158,9 @@
         </div>
       </section>
 
+      </div>
+
+      <div class="tab-panel" id="panel-features" role="tabpanel" aria-labelledby="tab-features" data-panel="features" hidden>
       <!-- JOB MANAGEMENT -->
       <section id="features" class="feature-section container">
         <div class="section-label">
@@ -331,6 +335,9 @@
         </div>
       </section>
 
+      </div>
+
+      <div class="tab-panel" id="panel-architecture" role="tabpanel" aria-labelledby="tab-architecture" data-panel="architecture" hidden>
       <!-- ARCHITECTURE -->
       <section id="architecture" class="feature-section container">
         <div class="section-label">
@@ -472,6 +479,7 @@
 
         <a href="/dev/" class="final-link"> Back to my work <span>→</span> </a>
       </section>
+      </div>
     </main>
 
     <!-- FOOTER -->
@@ -480,5 +488,31 @@
 
       <a target="_blank" href="/dev/"> Developer Page ↗ </a>
     </footer>
+    <script>
+      const tabs = [...document.querySelectorAll('.nav-links [role="tab"][data-tab]')];
+      const panels = [...document.querySelectorAll('[data-panel]')];
+      function activateTab(name, updateHash = true) {
+        const selected = tabs.find((tab) => tab.dataset.tab === name) || tabs[0];
+        tabs.forEach((tab) => {
+          const active = tab === selected;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+        });
+        panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== selected.dataset.tab; });
+        if (updateHash) history.replaceState(null, '', `#${selected.dataset.tab}`);
+      }
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(tab.dataset.tab));
+        tab.addEventListener('keydown', (event) => {
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+          tabs[next].focus();
+          activateTab(tabs[next].dataset.tab);
+        });
+      });
+      const initial = location.hash.slice(1);
+      activateTab(tabs.some((tab) => tab.dataset.tab === initial) ? initial : 'overview', false);
+    </script>
   </body>
 </html>

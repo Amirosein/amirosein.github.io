@@ -18,19 +18,21 @@
   <body>
     <!-- NAVIGATION -->
     <header>
-      <nav class="container nav">
+      <nav class="container nav" role="tablist" aria-label="Portfolio sections">
         <a href="./" class="name">Amirhossein Masoudnezhad</a>
 
         <div class="nav-links">
-          <a href="#work">Work</a>
-          <a href="#skills">Skills</a>
-          <a href="#background">Background</a>
-          <a href="#contact">Contact</a>
+          <a href="#about" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="true" data-tab="about">About</a>
+          <a href="#work" role="tab" id="tab-work" aria-controls="panel-work" aria-selected="false" data-tab="work" tabindex="-1">Work</a>
+          <a href="#skills" role="tab" id="tab-skills" aria-controls="panel-skills" aria-selected="false" data-tab="skills" tabindex="-1">Skills</a>
+          <a href="#background" role="tab" id="tab-background" aria-controls="panel-background" aria-selected="false" data-tab="background" tabindex="-1">Background</a>
+          <a href="#contact" role="tab" id="tab-contact" aria-controls="panel-contact" aria-selected="false" data-tab="contact" tabindex="-1">Contact</a>
         </div>
       </nav>
     </header>
 
     <main>
+      <div class="tab-panel" id="panel-about" role="tabpanel" aria-labelledby="tab-about" data-panel="about">
       <!-- HERO -->
       <section class="hero container">
         <div class="hero-content">
@@ -69,6 +71,10 @@
           </div>
         </div>
       </section>
+
+      </div>
+
+      <div class="tab-panel" id="panel-work" role="tabpanel" aria-labelledby="tab-work" data-panel="work" hidden>
 
       <!-- FEATURED PROJECT -->
       <section id="work" class="featured container">
@@ -194,6 +200,9 @@
         </div>
       </section>
 
+      </div>
+
+      <div class="tab-panel" id="panel-skills" role="tabpanel" aria-labelledby="tab-skills" data-panel="skills" hidden>
       <!-- SKILLS -->
       <section id="skills" class="section container">
         <div class="section-label">
@@ -243,6 +252,9 @@
         </div>
       </section>
 
+      </div>
+
+      <div class="tab-panel" id="panel-background" role="tabpanel" aria-labelledby="tab-background" data-panel="background" hidden>
       <!-- BACKGROUND -->
       <section id="background" class="section container">
         <div class="section-label">
@@ -288,6 +300,9 @@
         </div>
       </section>
 
+      </div>
+
+      <div class="tab-panel" id="panel-contact" role="tabpanel" aria-labelledby="tab-contact" data-panel="contact" hidden>
       <!-- CONTACT -->
       <section id="contact" class="contact container">
         <p class="eyebrow">GET IN TOUCH</p>
@@ -310,6 +325,7 @@
           <a class="button secondary" href="cv.pdf" target="_blank"> CV ↗ </a>
         </div>
       </section>
+      </div>
     </main>
 
     <!-- FOOTER -->
@@ -318,5 +334,39 @@
 
       <a target="_blank" href="../">Academic Page ↗</a>
     </footer>
+    <script>
+      const tabs = [...document.querySelectorAll('.nav-links [role="tab"][data-tab]')];
+      const panels = [...document.querySelectorAll('[data-panel]')];
+      function activateTab(name, updateHash = true) {
+        const selected = tabs.find((tab) => tab.dataset.tab === name) || tabs[0];
+        tabs.forEach((tab) => {
+          const active = tab === selected;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+        });
+        panels.forEach((panel) => { panel.hidden = panel.dataset.panel !== selected.dataset.tab; });
+        if (updateHash) history.replaceState(null, '', `#${selected.dataset.tab}`);
+      }
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => activateTab(tab.dataset.tab));
+        tab.addEventListener('keydown', (event) => {
+          if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+          tabs[next].focus();
+          activateTab(tabs[next].dataset.tab);
+        });
+      });
+      document.querySelectorAll('a[href^="#"]').forEach((link) => {
+        link.addEventListener('click', () => {
+          if (link.matches('[data-tab]')) return;
+          const target = document.querySelector(link.getAttribute('href'));
+          const panel = target?.closest('[data-panel]');
+          if (panel) activateTab(panel.dataset.panel);
+        });
+      });
+      const initial = location.hash.slice(1);
+      activateTab(tabs.some((tab) => tab.dataset.tab === initial) ? initial : 'about', false);
+    </script>
   </body>
 </html>

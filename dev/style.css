@@ -80,6 +80,15 @@ header {
   color: var(--accent);
 }
 
+.nav-links a[aria-selected="true"] {
+  color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
 /* --------------------------------------------------
    HERO
 -------------------------------------------------- */
@@ -616,11 +625,20 @@ footer a:hover {
   }
 
   .nav {
-    gap: 20px;
+    height: auto;
+    min-height: 76px;
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 0;
   }
 
   .nav-links {
+    width: 100%;
     gap: 18px;
+    overflow-x: auto;
+    padding-bottom: 2px;
   }
 
   .hero {
